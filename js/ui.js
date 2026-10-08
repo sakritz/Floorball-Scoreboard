@@ -172,6 +172,60 @@ function renderFontScalePicker(current) {
   document.addEventListener('DOMContentLoaded', () => renderFontScalePicker(zoom));
 })();
 
+// ── Schriftgrößen der Anzeige (Presentation Mode) ──
+// Faktoren 0.5–2.0 je Gruppe; wirken als CSS-Variable --sb-fs-<key> in scoreboard.css.
+// Der Wert liegt in S.sbScale (geht per BroadcastChannel an die Anzeige) und in localStorage.
+const SB_SCALES = [
+  { key: 'score', label: 'Spielstand' },
+  { key: 'name',  label: 'Teamnamen' },
+  { key: 'clock', label: 'Uhr' },
+  { key: 'pen',   label: 'Strafen' },
+];
+
+function _sbScaleClamp(v) {
+  v = parseFloat(v);
+  return isNaN(v) ? 1 : Math.min(2, Math.max(0.5, Math.round(v * 20) / 20));
+}
+
+function restoreSbScale() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem('ct-sb-scale') || '{}') || {}; } catch(e) {}
+  S.sbScale = {};
+  SB_SCALES.forEach(f => { S.sbScale[f.key] = _sbScaleClamp(saved[f.key] ?? 1); });
+  renderSbScaleSliders();
+}
+
+function setSbScale(key, pct) {
+  S.sbScale = Object.assign({ score: 1, name: 1, clock: 1, pen: 1 }, S.sbScale);
+  S.sbScale[key] = _sbScaleClamp(pct / 100);
+  try { localStorage.setItem('ct-sb-scale', JSON.stringify(S.sbScale)); } catch(e) {}
+  const out = document.getElementById('ct-sb-scale-val-' + key);
+  if (out) out.textContent = Math.round(S.sbScale[key] * 100) + ' %';
+  push();
+  saveState();
+}
+
+function resetSbScale() {
+  try { localStorage.removeItem('ct-sb-scale'); } catch(e) {}
+  restoreSbScale();
+  push();
+  saveState();
+}
+
+function renderSbScaleSliders() {
+  const el = document.getElementById('ct-sb-scale-sliders');
+  if (!el) return;
+  el.innerHTML = SB_SCALES.map(f => {
+    const pct = Math.round((S.sbScale[f.key] || 1) * 100);
+    return `<div class="ct-scale-row">
+      <span class="ct-scale-label">${f.label}</span>
+      <input type="range" min="50" max="200" step="5" value="${pct}" aria-label="${f.label}"
+        oninput="setSbScale('${f.key}', this.value)">
+      <span class="ct-scale-val" id="ct-sb-scale-val-${f.key}">${pct} %</span>
+    </div>`;
+  }).join('');
+}
+
 // ── Tastatur-Bedienung / Barrierefreiheit ──
 // Schalter (…-toggle) und Tabs sind <div onclick>. Sie werden hier per JS fokussier-
 // und schaltbar gemacht (Tab-Taste + Enter), ohne das Aussehen zu ändern.

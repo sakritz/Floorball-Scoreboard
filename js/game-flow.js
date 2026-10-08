@@ -915,27 +915,31 @@ function renderController() {
   document.getElementById('ct-bar-home-name').style.color = s.homeAccent || 'var(--lime)';
   document.getElementById('ct-bar-away-name').style.color = s.awayAccent || 'var(--cyan)';
 
-  // Penalty indicators in bar – show count + shortest remaining time
-  const homePenEl = document.getElementById('ct-home-pen-count');
-  const awayPenEl = document.getElementById('ct-away-pen-count');
-  if (s.homePenalties.length) {
-    const active = s.homePenalties.filter(p=>!p.waiting);
-    const shortest = active.length ? Math.min(...active.map(p=>p.remaining)) : Math.min(...s.homePenalties.map(p=>p.remaining));
-    const m=Math.floor(shortest/60), sc=shortest%60;
-    homePenEl.textContent = `● STRAFE ${m}:${String(sc).padStart(2,'0')}`;
-    homePenEl.style.display = 'block';
-  } else {
-    homePenEl.style.display = 'none';
-  }
-  if (s.awayPenalties.length) {
-    const active = s.awayPenalties.filter(p=>!p.waiting);
-    const shortest = active.length ? Math.min(...active.map(p=>p.remaining)) : Math.min(...s.awayPenalties.map(p=>p.remaining));
-    const m=Math.floor(shortest/60), sc=shortest%60;
-    awayPenEl.textContent = `STRAFE ${m}:${String(sc).padStart(2,'0')} ●`;
-    awayPenEl.style.display = 'block';
-  } else {
-    awayPenEl.style.display = 'none';
-  }
+  // Penalty indicators in bar – kürzeste laufende Strafe groß, zweite darunter kleiner
+  ['home','away'].forEach(side => {
+    const el1 = document.getElementById('ct-' + side + '-pen-count');
+    const el2 = document.getElementById('ct-' + side + '-pen-count2');
+    const pens = s[side + 'Penalties'] || [];
+    const running = runningPenIds(pens, maxPensFor(s));
+    const ticking = pens.filter(p => !p.waiting && !isQueuedByCap(p, running))
+      .sort((a, b) => a.remaining - b.remaining || a.id - b.id);
+    // Ohne laufende Strafe (nur wartende): kürzeste Restzeit anzeigen wie bisher
+    const list = ticking.length ? ticking : [...pens].sort((a, b) => a.remaining - b.remaining);
+    const txt = p => `${Math.floor(p.remaining/60)}:${String(p.remaining%60).padStart(2,'0')}`;
+    const show = (el, p, label, blink) => {
+      if (!el) return;
+      if (!p) { el.style.display = 'none'; el.classList.remove('blink'); return; }
+      el.textContent = label;
+      el.style.display = 'block';
+      el.classList.toggle('blink', blink);
+    };
+    const home = side === 'home';
+    const lbl = p => home ? `● STRAFE ${txt(p)}` : `STRAFE ${txt(p)} ●`;
+    const lbl2 = p => home ? `● ${txt(p)}` : `${txt(p)} ●`;
+    const blink = p => !!p && ticking.includes(p) && p.remaining <= 10;
+    show(el1, list[0], list[0] ? lbl(list[0]) : '', blink(list[0]));
+    show(el2, list[1], list[1] ? lbl2(list[1]) : '', blink(list[1]));
+  });
 
   // Timeout indicators in bar
   document.getElementById('ct-home-to-running').style.display =

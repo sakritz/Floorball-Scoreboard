@@ -25,6 +25,7 @@ if (!isScoreboard) {
 
 function initController(skipLoad = false) {
   if (!skipLoad) loadState();
+  restoreSbScale();
   buildPeriodPills();
   applyControllerColors();
   switchTab('spiel');

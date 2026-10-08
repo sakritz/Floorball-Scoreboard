@@ -152,7 +152,7 @@
 .sb-logo.show { display: flex; }
 
 .sb-team-name {
-  font-size: clamp(18px, 5.2vw, 100px);
+  font-size: calc(clamp(18px, 5.2vw, 100px) * var(--sb-fs-name, 1));
   font-weight: 900; letter-spacing: 2px; text-transform: uppercase; line-height: 1.0;
   word-break: break-word; overflow-wrap: break-word;
 }
@@ -167,7 +167,7 @@
 .sb-team.away .sb-team-sub { text-align: right; }
 
 .sb-score {
-  font-size: clamp(80px, min(24vw, 28vh), 400px);
+  font-size: calc(clamp(80px, min(24vw, 28vh), 400px) * var(--sb-fs-score, 1));
   font-weight: 900; line-height: .85; letter-spacing: -4px;
   font-family: 'Bebas Neue', 'Barlow Condensed', sans-serif;
   font-variant-numeric: tabular-nums;
@@ -189,20 +189,25 @@
 }
 .sb-pen-chip {
   display: flex; align-items: center; gap: 10px;
-  padding: 7px 16px;
+  padding: 8px 18px;
   background: rgba(255,45,85,.1); border: 1px solid rgba(255,45,85,.3);
-  font-size: clamp(13px, 1.4vw, 18px); font-weight: 700; letter-spacing: 1px;
+  font-size: calc(clamp(16px, 1.8vw, 24px) * var(--sb-fs-pen, 1)); font-weight: 700; letter-spacing: 1px;
   animation: chipIn .3s ease;
 }
 .sb-pen-chip.away { flex-direction: row-reverse; }
 @keyframes chipIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
-.sb-pen-chip-num { color: #ff5555; font-size: clamp(12px, 1.3vw, 17px); min-width: 36px; }
+.sb-pen-chip-num { color: #ff5555; font-size: calc(clamp(16px, 1.8vw, 24px) * var(--sb-fs-pen, 1)); min-width: calc(44px * var(--sb-fs-pen, 1)); }
 .sb-pen-chip-time {
   color: #fff; font-variant-numeric: tabular-nums;
-  font-size: clamp(32px, 4.8vw, 72px); letter-spacing: 2px;
+  font-size: calc(clamp(44px, 7vw, 110px) * var(--sb-fs-pen, 1)); letter-spacing: 2px;
   font-weight: 900; font-family: 'Bebas Neue', 'Barlow Condensed', sans-serif;
 }
-.sb-pen-chip-type { color: rgba(255,255,255,.4); font-size: clamp(10px, 1.1vw, 14px); border: 1px solid rgba(255,255,255,.2); padding: 2px 5px; }
+/* zweite Strafe: kompakter, damit zwei Chips untereinander passen (die kürzeste bleibt groß) */
+.sb-pen-chip.sub { padding: 2px 14px; }
+.sb-pen-chip.sub .sb-pen-chip-num { font-size: calc(clamp(12px, 1.3vw, 17px) * var(--sb-fs-pen, 1)); }
+.sb-pen-chip.sub .sb-pen-chip-time { font-size: calc(clamp(24px, 3.4vw, 52px) * var(--sb-fs-pen, 1)); line-height: 1; }
+.sb-pen-chip.sub .sb-pen-chip-type { font-size: calc(clamp(10px, 1.1vw, 14px) * var(--sb-fs-pen, 1)); }
+.sb-pen-chip-type { color: rgba(255,255,255,.4); font-size: calc(clamp(13px, 1.4vw, 18px) * var(--sb-fs-pen, 1)); border: 1px solid rgba(255,255,255,.2); padding: 2px 6px; }
 
 /* ── CENTER (clock) ── */
 .sb-center {
@@ -212,7 +217,7 @@
   flex-shrink: 0;
 }
 .sb-clock {
-  font-size: clamp(48px, min(20vw, 40vh), 800px);
+  font-size: calc(clamp(48px, min(20vw, 40vh), 800px) * var(--sb-fs-clock, 1));
   font-weight: 900; letter-spacing: 4px; text-align: center;
   font-family: 'Bebas Neue', 'Barlow Condensed', sans-serif;
   font-variant-numeric: tabular-nums; transition: color .3s;

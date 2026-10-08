@@ -264,6 +264,17 @@ body.light-mode #view-controller .ct-bar-toggle.start {
 .ct-team-bar.away .ct-bar-name { color: var(--cyan-t); }
 .ct-team-bar.away .ct-bar-name { text-align: right; }
 
+/* Strafen-Indikator in der Team-Leiste (einziger Hinweis außerhalb des Strafen-Tabs) */
+.ct-bar-pen {
+  font-size: 26px; font-weight: 900; letter-spacing: 2px; line-height: 1.1;
+  color: var(--red-t); margin-top: 4px; white-space: nowrap;
+  font-variant-numeric: tabular-nums; font-family: 'Bebas Neue','Barlow Condensed',sans-serif;
+}
+.ct-bar-pen.second { font-size: 18px; margin-top: 0; opacity: .85; }
+/* letzte 10 Sekunden einer laufenden Strafe */
+.ct-bar-pen.blink { animation: ctPenBlink 1s steps(1, end) infinite; }
+@keyframes ctPenBlink { 0%{opacity:1} 50%{opacity:.15} }
+
 .ct-bar-scorerow {
   display: flex; align-items: center; gap: 16px;
 }
@@ -910,8 +921,8 @@ select option { background: var(--ct-card); }
   padding: 12px 14px; animation: fadeUp .25s ease;
 }
 @keyframes fadeUp { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
-.pen-num  { font-size: 18px; font-weight: 700; color: var(--red-t); min-width: 36px; letter-spacing: 1px; }
-.pen-time { font-size: 30px; font-weight: 900; color: var(--ct-text); letter-spacing: 2px; flex: 1; font-variant-numeric: tabular-nums; font-family: 'Bebas Neue','Barlow Condensed',sans-serif; }
+.pen-num  { font-size: 24px; font-weight: 700; color: var(--red-t); min-width: 44px; letter-spacing: 1px; }
+.pen-time { font-size: 48px; font-weight: 900; color: var(--ct-text); letter-spacing: 2px; flex: 1; font-variant-numeric: tabular-nums; font-family: 'Bebas Neue','Barlow Condensed',sans-serif; }
 .pen-badge {
   font-size: 11px; font-weight: 700; letter-spacing: 1px;
   border: 1px solid var(--ct-border); padding: 4px 8px; color: var(--ct-muted2);
@@ -991,3 +1002,9 @@ input[type=file] { display: none; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .divider { height: 1px; background: var(--ct-border); margin: 4px 0; }
 
+
+/* ── Schieber Schriftgrößen Anzeige (Einstellungen) ── */
+.ct-scale-row { display: flex; align-items: center; gap: 10px; padding: 5px 0; }
+.ct-scale-label { font-size: 12px; color: var(--ct-text); letter-spacing: 1px; min-width: 90px; }
+.ct-scale-row input[type=range] { flex: 1; min-width: 0; accent-color: var(--lime); cursor: pointer; }
+.ct-scale-val { font-size: 12px; font-weight: 700; color: var(--ct-muted2); min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; }

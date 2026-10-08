@@ -54,6 +54,8 @@ function renderScoreboard(s) {
   const root = document.documentElement;
   root.style.setProperty('--tv-home-rgb', toRgb(s.homeAccent||'#c8ff00'));
   root.style.setProperty('--tv-away-rgb', toRgb(s.awayAccent||'#22c55e'));
+  const sc = s.sbScale || {};
+  ['score','name','clock','pen'].forEach(k => root.style.setProperty('--sb-fs-' + k, sc[k] || 1));
 
   const fmt = t => { if(t<0)t=0; const m=Math.floor(t/60),sc=t%60; return `${m}:${String(sc).padStart(2,'0')}`; };
   const fmtClock = t => {
@@ -229,6 +231,15 @@ function renderScoreboard(s) {
           <div class="sb-pen-chip-type">${typeLabel(p.secs, p)}</div>`;
         c.appendChild(el);
       }
+    });
+    // Nur die Strafe mit der kürzesten Restzeit groß zeigen und oben einsortieren,
+    // alle weiteren kompakt (sonst passen zwei Chips nicht untereinander).
+    const ticking = pens.filter(p => !isWaitingDisp(p)).sort((a, b) => a.remaining - b.remaining || a.id - b.id);
+    const primaryId = ticking.length ? String(ticking[0].id) : null;
+    c.querySelectorAll('.sb-pen-chip[data-id]').forEach(el => {
+      const isPrimary = el.dataset.id === primaryId;
+      el.classList.toggle('sub', !isPrimary);
+      el.style.order = isPrimary ? '0' : '1';
     });
   });
 

@@ -354,7 +354,8 @@
       <div class="ct-m-logo ct-m-only" id="ct-m-home-logo"></div>
       <div style="min-width:0">
         <div class="ct-bar-name" id="ct-bar-home-name">HEIMTEAM</div>
-        <div id="ct-home-pen-count" style="font-size:10px;letter-spacing:2px;color:var(--red-t);margin-top:4px;display:none;font-weight:700">● STRAFE</div>
+        <div id="ct-home-pen-count" class="ct-bar-pen" style="display:none">● STRAFE</div>
+        <div id="ct-home-pen-count2" class="ct-bar-pen second" style="display:none"></div>
         <div id="ct-home-to-running" style="font-size:10px;letter-spacing:2px;color:var(--orange-t);margin-top:4px;display:none;font-weight:700"><span class="ph-icon" style="vertical-align:middle"><svg style="width:11px;height:11px"><use href="#ph-pause-circle"/></svg></span> AUSZEIT</div>
       </div>
       
@@ -403,7 +404,8 @@
       <div class="ct-m-logo ct-m-only" id="ct-m-away-logo"></div>
       <div style="min-width:0;text-align:right;word-break:break-word;overflow-wrap:break-word">
         <div class="ct-bar-name" id="ct-bar-away-name">GASTTEAM</div>
-        <div id="ct-away-pen-count" style="font-size:10px;letter-spacing:2px;color:var(--red-t);margin-top:4px;display:none;font-weight:700">STRAFE ●</div>
+        <div id="ct-away-pen-count" class="ct-bar-pen" style="display:none">STRAFE ●</div>
+        <div id="ct-away-pen-count2" class="ct-bar-pen second" style="display:none"></div>
         <div id="ct-away-to-running" style="font-size:10px;letter-spacing:2px;color:var(--orange-t);margin-top:4px;display:none;font-weight:700">AUSZEIT <span class="ph-icon" style="vertical-align:middle"><svg style="width:11px;height:11px"><use href="#ph-pause-circle"/></svg></span></div>
       </div>
       <div class="ct-bar-scorerow">
@@ -891,6 +893,15 @@
             <div style="font-size:12px;color:var(--ct-muted2);letter-spacing:1px">Schriftgröße</div>
             <div style="font-size:11px;color:var(--ct-muted-t);letter-spacing:1px;margin-top:2px;margin-bottom:8px">Gilt für Tabs und Tab-Leiste</div>
             <div id="ct-font-scale-picker" style="display:flex;gap:6px"></div>
+          </div>
+          <div style="height:1px;background:var(--ct-border);margin:10px 0"></div>
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+              <div style="font-size:12px;color:var(--ct-muted2);letter-spacing:1px">Schriftgrößen Anzeige</div>
+              <button class="ct-seg-btn" onclick="resetSbScale()">Zurücksetzen</button>
+            </div>
+            <div style="font-size:11px;color:var(--ct-muted-t);letter-spacing:1px;margin-top:2px;margin-bottom:8px">Presentation Mode (Monitor/Beamer/TV), 50–200 %</div>
+            <div id="ct-sb-scale-sliders"></div>
           </div>
         </div>
       </div>
