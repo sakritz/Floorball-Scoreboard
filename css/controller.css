@@ -578,6 +578,13 @@ body.light-mode #view-controller .ct-bar-toggle.start {
   background: rgba(0,0,0,.7); align-items: center; justify-content: center;
 }
 #ct-goal-dialog.open { display: flex; }
+/* Strafen-Dialog: gleiche Optik wie Tor-Dialog, etwas breiter für den Strafgrund */
+#ct-pen-dialog {
+  display: none; position: fixed; inset: 0; z-index: 9999;
+  background: rgba(0,0,0,.7); align-items: center; justify-content: center;
+}
+#ct-pen-dialog.open { display: flex; }
+.ct-pen-dialog-box { width: 360px; max-width: calc(100vw - 32px); margin: 0; }
 .ct-goal-dialog-box {
   background: var(--ct-surface); border: 1px solid var(--ct-border);
   padding: 20px; width: 300px; display: flex; flex-direction: column; gap: 12px;
@@ -944,13 +951,6 @@ select option { background: var(--ct-card); }
 .penalty-item.pen-waiting .pen-time { color: var(--ct-muted2); }
 .penalty-item.pen-waiting .pen-badge { border-color: rgba(255,180,0,.5); color: #ffb400; }
 
-/* add form – hidden by default */
-.pen-add-form {
-  display: none; flex-direction: column; gap: 9px;
-  padding-top: 4px; border-top: 1px solid var(--ct-border);
-  animation: fadeUp .2s ease;
-}
-.pen-add-form.open { display: flex; }
 
 .pen-add-btn {
   display: flex; align-items: center; justify-content: center; gap: 8px;

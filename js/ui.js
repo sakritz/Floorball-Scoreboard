@@ -271,6 +271,8 @@ document.addEventListener('keydown', e => {
     if (scOverlay && scOverlay.classList.contains('visible')) { scOverlay.classList.remove('visible'); return; }
     const goalDialog = document.getElementById('ct-goal-dialog');
     if (goalDialog && goalDialog.classList.contains('open')) { closeGoalDialog(); return; }
+    const penDialog = document.getElementById('ct-pen-dialog');
+    if (penDialog && penDialog.classList.contains('open')) { closePenDialog(); return; }
     const confirmModal = document.getElementById('ct-confirm-modal');
     if (confirmModal && confirmModal.classList.contains('open')) { confirmModal.classList.remove('open'); return; }
   }

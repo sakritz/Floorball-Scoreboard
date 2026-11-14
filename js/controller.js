@@ -82,8 +82,9 @@ function initController(skipLoad = false) {
     if (isText) return;
     const confirmOpen = document.getElementById('ct-confirm-modal')?.classList.contains('open');
     const goalOpen    = document.getElementById('ct-goal-dialog')?.classList.contains('open');
+    const penOpen     = document.getElementById('ct-pen-dialog')?.classList.contains('open');
     const setupOpen   = !document.getElementById('setup-overlay')?.classList.contains('hidden');
-    if (confirmOpen || goalOpen || setupOpen) return;
+    if (confirmOpen || goalOpen || penOpen || setupOpen) return;
     e.preventDefault();
     toggleClock();
   });
@@ -100,6 +101,7 @@ function initController(skipLoad = false) {
     if (isText) return;
 
     const goalOpen    = document.getElementById('ct-goal-dialog')?.classList.contains('open');
+    const penOpen     = document.getElementById('ct-pen-dialog')?.classList.contains('open');
     const confirmOpen = document.getElementById('ct-confirm-modal')?.classList.contains('open');
     const setupOpen   = !document.getElementById('setup-overlay')?.classList.contains('hidden');
 
@@ -107,10 +109,11 @@ function initController(skipLoad = false) {
     if (e.key === 'Escape') {
       if (confirmOpen) { document.getElementById('ct-confirm-cancel')?.click(); e.preventDefault(); return; }
       if (goalOpen)    { closeGoalDialog(); e.preventDefault(); return; }
+      if (penOpen)     { closePenDialog();  e.preventDefault(); return; }
       e.preventDefault(); return;
     }
 
-    if (goalOpen || confirmOpen || setupOpen) return;
+    if (goalOpen || penOpen || confirmOpen || setupOpen) return;
 
     const key = e.key;
 

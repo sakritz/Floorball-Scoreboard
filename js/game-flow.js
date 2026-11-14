@@ -228,8 +228,8 @@ const PENALTY_CODES = [
   { code: '999', name: 'Sonstige Vergehen' },
 ];
 
-function updatePenReason(side) {
-  const reasonEl = document.getElementById('ct-' + side + '-pen-reason');
+function updatePenReason() {
+  const reasonEl = document.getElementById('ct-pen-reason');
   if (!reasonEl) return;
   reasonEl.innerHTML = '<option value="">– auswählen –</option>' +
     PENALTY_CODES.map(c =>
@@ -237,9 +237,10 @@ function updatePenReason(side) {
     ).join('');
 }
 
+// Liest die Eingaben aus dem gemeinsamen Strafen-Dialog (#ct-pen-dialog)
 function addPenalty(side) {
-  const num = document.getElementById('ct-' + side + '-pen-num').value || '?';
-  const raw = document.getElementById('ct-' + side + '-pen-type').value;
+  const num = document.getElementById('ct-pen-num').value || '?';
+  const raw = document.getElementById('ct-pen-type').value;
   const now = Date.now();
   pushUndo(`Strafe ${side === 'home' ? S.homeName : S.awayName}`, {
     type: 'penalty', side,
@@ -298,18 +299,14 @@ function addPenalty(side) {
     penTypeLabel = '2 MIN';
   }
 
-  document.getElementById('ct-' + side + '-pen-num').value = '';
-  // Strafgrund aus Events-Feld lesen (nur wenn aktiviert)
+  // Strafgrund aus dem Dialog lesen (nur wenn Events-Tab aktiviert)
   let penReason = '';
   if (S.showEventsTab) {
-    const rv = document.getElementById('ct-' + side + '-pen-reason')?.value || '';
+    const rv = document.getElementById('ct-pen-reason')?.value || '';
     if (rv) {
       const [code, name] = rv.split('|');
       penReason = (code && code !== '–') ? `${code} – ${name}` : name;
     }
-    // Reset für nächste Strafe
-    const reasonEl = document.getElementById('ct-' + side + '-pen-reason');
-    if (reasonEl) reasonEl.value = '';
   }
   logEvent('penalty', side, { number: num, penType: penTypeLabel, penReason });
   pushAndRender();
@@ -813,42 +810,35 @@ function toggleCard(id) {
   document.getElementById(id).classList.toggle('collapsed');
 }
 
-function togglePenCard(side) {
-  const card = document.getElementById('card-' + side + '-pen');
-  const isCollapsed = card.classList.toggle('collapsed');
-  const addBtn = document.getElementById('ct-' + side + '-pen-add-btn');
-  // show + button only when open
-  addBtn.style.display = isCollapsed ? 'none' : 'flex';
-  // close form when collapsing
-  if (isCollapsed) {
-    const form = document.getElementById('ct-' + side + '-pen-form');
-    form.classList.remove('open');
-    addBtn.querySelector('span').textContent = '+';
-  }
+// ── Strafen-Dialog (gemeinsam für Heim/Gast, Aufbau wie Tor-Dialog) ──
+let _penDialogSide = null;
+
+function openPenDialog(side) {
+  _penDialogSide = side;
+  const teamName = side === 'home' ? S.homeName : S.awayName;
+  document.getElementById('ct-pen-dialog-title').textContent = `STRAFE · ${teamName}`;
+  document.getElementById('ct-pen-num').value  = '';
+  document.getElementById('ct-pen-type').value = '120';
+  const reasonRow = document.getElementById('ct-pen-reason-row');
+  reasonRow.style.display = S.showEventsTab ? '' : 'none';
+  if (S.showEventsTab) updatePenReason();
+  document.getElementById('ct-pen-dialog').classList.add('open');
+  setTimeout(() => document.getElementById('ct-pen-num').focus(), 50);
 }
 
-function togglePenAdd(side) {
-  const form = document.getElementById('ct-' + side + '-pen-form');
-  const btn  = document.getElementById('ct-' + side + '-pen-add-btn');
-  const open = form.classList.toggle('open');
-  btn.textContent = open ? '× Schließen' : '+ Strafe hinzufügen';
-  if (open) {
-    setTimeout(() => document.getElementById('ct-' + side + '-pen-num').focus(), 50);
-    // Strafgrund-Row zeigen/verstecken und Optionen befüllen
-    const reasonRow = document.getElementById('ct-' + side + '-pen-reason-row');
-    if (reasonRow) {
-      reasonRow.style.display = S.showEventsTab ? '' : 'none';
-      if (S.showEventsTab) updatePenReason(side);
-    }
-  }
+function closePenDialog() {
+  document.getElementById('ct-pen-dialog').classList.remove('open');
+  _penDialogSide = null;
 }
 
-function addPenaltyAndClose(side) {
+function confirmPenDialog() {
+  const side = _penDialogSide;
+  if (!side) return;
+  // Erst Werte übernehmen, dann schließen – addPenalty liest die Dialogfelder.
+  // Schließen vor offerPenaltyPairing(), damit der Koppeln-Dialog frei liegt.
+  document.getElementById('ct-pen-dialog').classList.remove('open');
   addPenalty(side);
-  const form = document.getElementById('ct-' + side + '-pen-form');
-  const btn  = document.getElementById('ct-' + side + '-pen-add-btn');
-  form.classList.remove('open');
-  btn.textContent = '+ Strafe hinzufügen';
+  _penDialogSide = null;
 }
 
 function switchTab(tab) {

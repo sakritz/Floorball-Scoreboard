@@ -634,9 +634,9 @@ function toggleGoalAnim() {
 function applyEntryMode(mode) {
   const isName = mode === 'name';
   // Penalty inputs
-  ['home', 'away'].forEach(side => {
-    const inp   = document.getElementById('ct-' + side + '-pen-num');
-    const lbl   = document.getElementById('ct-' + side + '-pen-num-label');
+  {
+    const inp   = document.getElementById('ct-pen-num');
+    const lbl   = document.getElementById('ct-pen-num-label');
     if (inp) {
       inp.type        = isName ? 'text' : 'number';
       inp.placeholder = isName ? 'Name' : '#';
@@ -644,7 +644,7 @@ function applyEntryMode(mode) {
       else        { inp.min = '2'; inp.max = '99'; }
     }
     if (lbl) lbl.textContent = isName ? 'Name' : '#';
-  });
+  }
   // Goal dialog inputs
   const scorer     = document.getElementById('ct-goal-scorer');
   const assist     = document.getElementById('ct-goal-assist');

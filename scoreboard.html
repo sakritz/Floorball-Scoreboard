@@ -512,35 +512,12 @@
         </div>
         <div class="ct-card-body" style="gap:0">
           <div class="ct-card-body-inner" style="gap:8px">
-            <button onclick="togglePenAdd('home')" id="ct-home-pen-add-btn"
+            <button onclick="openPenDialog('home')" id="ct-home-pen-add-btn"
               class="btn btn-red btn-sm" style="width:100%;display:flex;align-items:center;justify-content:center;gap:6px">
               + Strafe hinzufügen
             </button>
             <div id="ct-home-pen-list" style="display:flex;flex-direction:column;gap:8px">
               <div class="empty-msg">Keine aktiven Strafen</div>
-            </div>
-            <div class="pen-add-form" id="ct-home-pen-form">
-              <div style="display:grid;grid-template-columns:80px 1fr;gap:8px;align-items:end">
-                <div>
-                  <label class="ct-label" id="ct-home-pen-num-label">#</label>
-                  <input type="number" id="ct-home-pen-num" placeholder="#" min="2" max="99">
-                </div>
-                <div>
-                  <label class="ct-label">Strafart</label>
-                  <select id="ct-home-pen-type" onchange="updatePenReason('home')">
-                    <option value="120">2 Min (einfach)</option>
-                    <option value="double">2+2 Min (doppelt)</option>
-                    <option value="personal10">10 Min (pers.) + 2 Min</option>
-                    <option value="techMatch">Techn. Matchstrafe + 2+2 Min</option>
-                    <option value="match">Matchstrafe + 2+2 Min</option>
-                  </select>
-                </div>
-              </div>
-              <div id="ct-home-pen-reason-row" style="display:none">
-                <label class="ct-label">Strafgrund (§)</label>
-                <select id="ct-home-pen-reason"><option value="">– auswählen –</option></select>
-              </div>
-              <button class="btn btn-red" onclick="addPenaltyAndClose('home')">+ Eintragen</button>
             </div>
           </div>
         </div>
@@ -558,35 +535,12 @@
         </div>
         <div class="ct-card-body" style="gap:0">
           <div class="ct-card-body-inner" style="gap:8px">
-            <button onclick="togglePenAdd('away')" id="ct-away-pen-add-btn"
+            <button onclick="openPenDialog('away')" id="ct-away-pen-add-btn"
               class="btn btn-red btn-sm" style="width:100%;display:flex;align-items:center;justify-content:center;gap:6px">
               + Strafe hinzufügen
             </button>
             <div id="ct-away-pen-list" style="display:flex;flex-direction:column;gap:8px">
               <div class="empty-msg">Keine aktiven Strafen</div>
-            </div>
-            <div class="pen-add-form" id="ct-away-pen-form">
-              <div style="display:grid;grid-template-columns:80px 1fr;gap:8px;align-items:end">
-                <div>
-                  <label class="ct-label" id="ct-away-pen-num-label">#</label>
-                  <input type="number" id="ct-away-pen-num" placeholder="#" min="2" max="99">
-                </div>
-                <div>
-                  <label class="ct-label">Strafart</label>
-                  <select id="ct-away-pen-type" onchange="updatePenReason('away')">
-                    <option value="120">2 Min (einfach)</option>
-                    <option value="double">2+2 Min (doppelt)</option>
-                    <option value="personal10">10 Min (pers.) + 2 Min</option>
-                    <option value="techMatch">Techn. Matchstrafe + 2+2 Min</option>
-                    <option value="match">Matchstrafe + 2+2 Min</option>
-                  </select>
-                </div>
-              </div>
-              <div id="ct-away-pen-reason-row" style="display:none">
-                <label class="ct-label">Strafgrund (§)</label>
-                <select id="ct-away-pen-reason"><option value="">– auswählen –</option></select>
-              </div>
-              <button class="btn btn-red" onclick="addPenaltyAndClose('away')">+ Eintragen</button>
             </div>
           </div>
         </div>
@@ -1367,6 +1321,37 @@
       <button class="btn btn-lime" style="flex:1" onclick="confirmGoal()">Bestätigen</button>
     </div>
   </div>
+</div>
+
+<!-- PENALTY DIALOG -->
+<div id="ct-pen-dialog" onclick="if(event.target===this)closePenDialog()">
+  <form class="ct-goal-dialog-box ct-pen-dialog-box" onsubmit="event.preventDefault();confirmPenDialog()">
+    <div class="ct-goal-dialog-title" id="ct-pen-dialog-title">STRAFE · HEIM</div>
+    <div style="display:grid;grid-template-columns:80px 1fr;gap:8px;align-items:end">
+      <div>
+        <label class="ct-label" id="ct-pen-num-label" for="ct-pen-num">#</label>
+        <input type="number" id="ct-pen-num" placeholder="#" min="2" max="99">
+      </div>
+      <div>
+        <label class="ct-label" for="ct-pen-type">Strafart</label>
+        <select id="ct-pen-type">
+          <option value="120">2 Min (einfach)</option>
+          <option value="double">2+2 Min (doppelt)</option>
+          <option value="personal10">10 Min (pers.) + 2 Min</option>
+          <option value="techMatch">Techn. Matchstrafe + 2+2 Min</option>
+          <option value="match">Matchstrafe + 2+2 Min</option>
+        </select>
+      </div>
+    </div>
+    <div id="ct-pen-reason-row" style="display:none">
+      <label class="ct-label" for="ct-pen-reason">Strafgrund (§)</label>
+      <select id="ct-pen-reason"><option value="">– auswählen –</option></select>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button type="button" class="btn btn-ghost" style="flex:1" onclick="closePenDialog()">Abbrechen</button>
+      <button type="submit" class="btn btn-red" style="flex:1">Eintragen</button>
+    </div>
+  </form>
 </div>
 
 <!-- SETUP DIALOG -->
