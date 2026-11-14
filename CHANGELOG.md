@@ -4,11 +4,25 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert. Forma
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-11-14
+
 ### Hinzugefügt
+- Portable Windows-Version (`.exe` ohne Installation, z. B. für USB-Stick): Daten liegen im Ordner `FloorballScoreboard-Daten` neben der `.exe`
+- Ein-Klick-Wiederherstellung der Spielstand-Sicherung (Electron-Menü)
+- Größen-Schieber für die Anzeige (Spielstand, Teamnamen, Uhr, Strafen, Logos)
 - `docs/ROADMAP.md`: Ideensammlung für Wartungsthemen und neue Features
 
 ### Geändert
+- Anzeige neu angeordnet: Teamnamen + Logos in eigener Zeile (lange Namen werden für beide Teams gleich verkleinert), Kopfleiste entfernt, Scores und Uhr immer auf einer Höhe, Strafen gleich groß nebeneinander (kürzeste links), gestoppte Uhr orange statt abgedunkelt
+- Strafen-Eingabe als Popup-Dialog statt Inline-Formular
+- Start/Stopp-Button zeigt Tastaturkürzel (Leertaste)
 - `README.md`, `docs/ARCHITECTURE.md`, `docs/anleitung.md` an aktuellen Funktionsstand angepasst (Musiksteuerung, Spielbericht, Mobile-Ansicht, Spieltag-Vorlagen, Regelwerk 2026)
+
+### Behoben / Robustheit
+- Persistenz: Rolling Backup im localStorage + Datei-Sicherung in Electron; alte Sicherungen werden archiviert statt kommentarlos überschrieben
+- Warnhinweise bei stillem Speicherfehler und Server-Port-Konflikt
+- Spieltag-Robustheit: Standard-Buzzer-Sound, Fehler-Toast, Logo-Größenlimit
+- Uhr speichert den Spielstand höchstens alle 2 s statt 10× pro Sekunde
 
 ## [2.1.0] - 2026-09-27
 
