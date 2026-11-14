@@ -8,6 +8,14 @@ if (isScoreboard) {
 }
 
 function initScoreboard() {
+  // Teamnamen bei Fenstergröße (auch PiP-Vorschau) und nach Font-Load neu einpassen
+  let fitRaf = 0;
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(fitRaf);
+    fitRaf = requestAnimationFrame(fitTeamNames);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTeamNames);
+
   // Try to get state from controller via BroadcastChannel
   BC.postMessage({ type: 'REQ_STATE' });
 
@@ -37,6 +45,31 @@ let sbLastPending = null;  // tracks pendingGoal.side across renders
 let goalTimer = null;
 let scorerTimer = null;
 let s_colors = { home: '#c8ff00', away: '#22c55e' };
+let sbNameFitKey = null;   // Namen/Logos/Schriftfaktor beim letzten fitTeamNames()
+
+// Teamnamen sind einzeilig und haben je eine halbe Breite der Namenszeile.
+// Passt ein Name nicht, werden BEIDE gleichmäßig über --sb-name-fit verkleinert
+// (gleiche Schriftgröße links/rechts). Unter SB_NAME_FIT_MIN greift die Ellipsis.
+const SB_NAME_FIT_MIN = 0.4;
+function fitTeamNames() {
+  const view = document.getElementById('view-scoreboard');
+  const els = ['sb-home-name', 'sb-away-name'].map(id => document.getElementById(id)).filter(Boolean);
+  if (!view || !els.length || !view.offsetWidth) return false; // Anzeige (noch) unsichtbar
+  view.style.setProperty('--sb-name-fit', '1');
+  let fit = 1;
+  // mehrere Durchläufe, weil letter-spacing fix ist und nicht linear mitskaliert
+  for (let pass = 0; pass < 4; pass++) {
+    let ratio = 1;
+    els.forEach(el => {
+      if (el.scrollWidth > el.clientWidth + 1) ratio = Math.min(ratio, el.clientWidth / el.scrollWidth);
+    });
+    if (ratio >= 1) break;
+    fit = Math.max(SB_NAME_FIT_MIN, fit * ratio * 0.98);
+    view.style.setProperty('--sb-name-fit', fit.toFixed(3));
+    if (fit <= SB_NAME_FIT_MIN) break;
+  }
+  return true;
+}
 
 function renderScoreboard(s) {
   if (!s) return;
@@ -55,7 +88,7 @@ function renderScoreboard(s) {
   root.style.setProperty('--tv-home-rgb', toRgb(s.homeAccent||'#c8ff00'));
   root.style.setProperty('--tv-away-rgb', toRgb(s.awayAccent||'#22c55e'));
   const sc = s.sbScale || {};
-  ['score','name','clock','pen'].forEach(k => root.style.setProperty('--sb-fs-' + k, sc[k] || 1));
+  ['score','name','clock','pen','logo'].forEach(k => root.style.setProperty('--sb-fs-' + k, sc[k] || 1));
 
   const fmt = t => { if(t<0)t=0; const m=Math.floor(t/60),sc=t%60; return `${m}:${String(sc).padStart(2,'0')}`; };
   const fmtClock = t => {
@@ -75,14 +108,6 @@ function renderScoreboard(s) {
   setText('sb-away-name', s.awayName);
   setText('sb-period-label', periodName);
   setText('sb-clock-label', s.sbCountUp ? 'GESPIELT' : 'VERBLEIBEND');
-
-  // League info in topbar (liga · drittel · kickoff if set)
-  const leagueEl = document.getElementById('sb-league-info');
-  if (leagueEl) {
-    const parts = [];
-    if (s.leagueName) parts.push(s.leagueName.toUpperCase());
-    leagueEl.textContent = parts.join(' · ');
-  }
 
   ['home','away'].forEach(side => {
     const el = document.getElementById('sb-' + side + '-logo');
@@ -114,6 +139,10 @@ function renderScoreboard(s) {
       if (jerseyEl) jerseyEl.remove();
     }
   });
+
+  // Namen einpassen – nur wenn sich etwas Relevantes geändert hat (läuft im Uhrentakt)
+  const nameFitKey = [s.homeName, s.awayName, !!s.homeLogo, !!s.awayLogo, sc.name || 1, sc.logo || 1].join('|');
+  if (nameFitKey !== sbNameFitKey && fitTeamNames()) sbNameFitKey = nameFitKey;
 
   // Scores + goal flash
   const homeEl = document.getElementById('sb-home-score');
@@ -169,13 +198,6 @@ function renderScoreboard(s) {
     clockEl.className = 'sb-clock ' + (s.running ? 'running' : 'stopped');
   }
 
-  // Status
-  const pill = document.getElementById('sb-status');
-  if (pill) {
-    pill.className = 'sb-status-pill ' + (s.running ? 'running' : 'stopped');
-    setText('sb-status-text', s.running ? 'LÄUFT' : 'GESTOPPT');
-  }
-
   // Period dots
   const dotsEl = document.getElementById('sb-dots');
   if (dotsEl) {
@@ -226,20 +248,22 @@ function renderScoreboard(s) {
         el.className = 'sb-pen-chip' + (side==='away'?' away':'');
         el.dataset.id = idStr;
         el.innerHTML = `
-          <div class="sb-pen-chip-num">#${p.number}</div>
-          <div class="sb-pen-chip-time">${isWaitingDisp(p) ? '– –' : fmt(p.remaining)}</div>
-          <div class="sb-pen-chip-type">${typeLabel(p.secs, p)}</div>`;
+          <div class="sb-pen-chip-head">
+            <div class="sb-pen-chip-num">#${p.number}</div>
+            <div class="sb-pen-chip-type">${typeLabel(p.secs, p)}</div>
+          </div>
+          <div class="sb-pen-chip-time">${isWaitingDisp(p) ? '– –' : fmt(p.remaining)}</div>`;
         c.appendChild(el);
       }
     });
-    // Nur die Strafe mit der kürzesten Restzeit groß zeigen und oben einsortieren,
-    // alle weiteren kompakt (sonst passen zwei Chips nicht untereinander).
-    const ticking = pens.filter(p => !isWaitingDisp(p)).sort((a, b) => a.remaining - b.remaining || a.id - b.id);
-    const primaryId = ticking.length ? String(ticking[0].id) : null;
+    // Alle Chips gleich groß nebeneinander: laufende nach kürzester Restzeit
+    // (kürzeste ganz links), wartende („– –“) dahinter.
+    const sorted = pens.slice().sort((a, b) =>
+      (isWaitingDisp(a) - isWaitingDisp(b)) || (a.remaining - b.remaining) || (a.id - b.id));
+    const orderOf = {};
+    sorted.forEach((p, i) => { orderOf[String(p.id)] = i; });
     c.querySelectorAll('.sb-pen-chip[data-id]').forEach(el => {
-      const isPrimary = el.dataset.id === primaryId;
-      el.classList.toggle('sub', !isPrimary);
-      el.style.order = isPrimary ? '0' : '1';
+      el.style.order = String(orderOf[el.dataset.id] ?? 99);
     });
   });
 

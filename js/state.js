@@ -47,7 +47,7 @@ let S = {
   goalAnimEnabled: true, // toggle in settings
   pendingGoal: null,     // { side, scorer, assist } – confirmed but waiting for clock start
   tickerVisible: true,   // controlled via settings toggle
-  sbScale: { score: 1, name: 1, clock: 1, pen: 1 }, // Schriftgrößen-Faktoren Anzeige (Einstellungen)
+  sbScale: { score: 1, name: 1, clock: 1, pen: 1, logo: 1 }, // Größen-Faktoren Anzeige (Einstellungen)
   jerseyVisible: false,  // controlled via settings toggle
   penaltyShootout: null, // { active, shots: [{home,away}], round }
   leagueName: null,     // from setup

@@ -113,6 +113,7 @@ Terminologie, Strafcode-Tabelle, §603.7-Sortierung, §204-Dialogtext, Regelzita
 
 - Mobile Controller-Ansicht über `css/mobile.css` (Bottom-Nav, „Mehr"-Menü). Änderungen am Controller-Layout auch mobil prüfen.
 - Zwei Startpfade: `startBlankGame()` und `startConfiguredGame()` – Änderungen am Spielstart in beiden berücksichtigen.
+- **Anzeige-Layout:** Logo + Farbbalken + Teamname + HEIM/GAST stehen in einer eigenen Zeile (`.sb-names`, zwei gleich breite Hälften) über dem Hauptbereich (keine Kopfleiste mehr). Der Hauptbereich `.sb-main` ist ein festes 3×3-Raster: Periode | Score – Uhr – Score | Strafen – Label – Strafen, damit Scores und Uhr immer auf einer Höhe bleiben. Strafen-Chips sind gleich groß und stehen nebeneinander, die kürzeste Restzeit links (`style.order`), wartende dahinter. Gestoppte Uhr ist orange (#ff8c00 wie der Drittel-Balken). Größen-Schieber `S.sbScale` (score/name/clock/pen/logo) → `--sb-fs-<key>`. Namen sind einzeilig. `fitTeamNames()` (`render.js`) verkleinert beide Namen gleichmäßig über `--sb-name-fit`, bis sie in ihre Hälfte passen (Untergrenze 0.4, danach Ellipsis).
 - `scoreboard.html` enthält große base64-Logos in einzelnen Zeilen – beim Lesen/Greppen lange Zeilen abschneiden.
 
 ## Mögliche nächste Refactoring-Schritte (Ideen, nicht beschlossen)

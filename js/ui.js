@@ -173,13 +173,14 @@ function renderFontScalePicker(current) {
 })();
 
 // ── Schriftgrößen der Anzeige (Presentation Mode) ──
-// Faktoren 0.5–2.0 je Gruppe; wirken als CSS-Variable --sb-fs-<key> in scoreboard.css.
+// Faktoren 0.5–2.0 je Gruppe (Logos: Größe statt Schrift); wirken als CSS-Variable --sb-fs-<key> in scoreboard.css.
 // Der Wert liegt in S.sbScale (geht per BroadcastChannel an die Anzeige) und in localStorage.
 const SB_SCALES = [
   { key: 'score', label: 'Spielstand' },
   { key: 'name',  label: 'Teamnamen' },
   { key: 'clock', label: 'Uhr' },
   { key: 'pen',   label: 'Strafen' },
+  { key: 'logo',  label: 'Logos' },
 ];
 
 function _sbScaleClamp(v) {
@@ -196,7 +197,7 @@ function restoreSbScale() {
 }
 
 function setSbScale(key, pct) {
-  S.sbScale = Object.assign({ score: 1, name: 1, clock: 1, pen: 1 }, S.sbScale);
+  S.sbScale = Object.assign({ score: 1, name: 1, clock: 1, pen: 1, logo: 1 }, S.sbScale);
   S.sbScale[key] = _sbScaleClamp(pct / 100);
   try { localStorage.setItem('ct-sb-scale', JSON.stringify(S.sbScale)); } catch(e) {}
   const out = document.getElementById('ct-sb-scale-val-' + key);

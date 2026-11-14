@@ -179,60 +179,43 @@
 
 <div id="view-scoreboard">
 
-  <!-- TOP BAR -->
-  <div class="sb-topbar">
-    <div class="sb-live">
-      <div class="sb-live-dot"></div>
-      LIVE
-    </div>
-    <div class="sb-topbar-center">
-      <div class="sb-league-info" id="sb-league-info"></div>
-    </div>
-    <div class="sb-status-pill stopped" id="sb-status">
-      <div class="sb-status-dot"></div>
-      <span id="sb-status-text">GESTOPPT</span>
-    </div>
-  </div>
-
-  <!-- PERIOD HEADER -->
-  <div class="sb-period-header">
-    <div class="sb-period-name" id="sb-period-label">1. DRITTEL</div>
-    <div class="sb-period-dots" id="sb-dots"></div>
-  </div>
-
-  <!-- MAIN STAGE -->
-  <div class="sb-main">
-
-    <!-- HOME -->
-    <div class="sb-team home">
+  <!-- TEAM NAMES ROW (eigene Zeile, damit lange Namen Platz haben) -->
+  <div class="sb-names">
+    <div class="sb-name-cell home">
       <div class="sb-logo" id="sb-home-logo">H</div>
-      <div class="sb-color-bar" id="sb-home-color-bar">
-        <div class="sb-color-bar-accent"></div>
+      <div class="sb-name-stack">
+        <div class="sb-color-bar" id="sb-home-color-bar">
+          <div class="sb-color-bar-accent"></div>
+        </div>
+        <div class="sb-team-name" id="sb-home-name">HEIMTEAM</div>
+        <div class="sb-team-sub">HEIM</div>
       </div>
-      <div class="sb-team-name" id="sb-home-name">HEIMTEAM</div>
-      <div class="sb-team-sub">HEIM</div>
-      <div class="sb-score" id="sb-home-score">0</div>
-      <div class="sb-pen-chips" id="sb-home-pen-chips"></div>
     </div>
-
-    <!-- CENTER (clock) -->
-    <div class="sb-center">
-      <div class="sb-clock stopped" id="sb-clock">20:00</div>
-      <div class="sb-clock-label" id="sb-clock-label">VERBLEIBEND</div>
-    </div>
-
-    <!-- AWAY -->
-    <div class="sb-team away">
+    <div class="sb-name-cell away">
       <div class="sb-logo" id="sb-away-logo">G</div>
-      <div class="sb-color-bar" id="sb-away-color-bar">
-        <div class="sb-color-bar-accent"></div>
+      <div class="sb-name-stack">
+        <div class="sb-color-bar" id="sb-away-color-bar">
+          <div class="sb-color-bar-accent"></div>
+        </div>
+        <div class="sb-team-name" id="sb-away-name">GASTTEAM</div>
+        <div class="sb-team-sub">GAST</div>
       </div>
-      <div class="sb-team-name" id="sb-away-name">GASTTEAM</div>
-      <div class="sb-team-sub">GAST</div>
-      <div class="sb-score" id="sb-away-score">0</div>
-      <div class="sb-pen-chips" id="sb-away-pen-chips"></div>
     </div>
+  </div>
 
+  <!-- MAIN STAGE: festes Raster, damit Scores und Uhr immer auf einer Höhe bleiben
+       Zeile 1: Periode | Zeile 2: Score – Uhr – Score | Zeile 3: Strafen – Label – Strafen -->
+  <div class="sb-main">
+    <div class="sb-period-header">
+      <div class="sb-period-name" id="sb-period-label">1. DRITTEL</div>
+      <div class="sb-period-dots" id="sb-dots"></div>
+    </div>
+    <div class="sb-score home" id="sb-home-score">0</div>
+    <div class="sb-clock stopped" id="sb-clock">20:00</div>
+    <div class="sb-score away" id="sb-away-score">0</div>
+    <div class="sb-pen-chips home" id="sb-home-pen-chips"></div>
+    <div class="sb-clock-label" id="sb-clock-label">VERBLEIBEND</div>
+    <div class="sb-pen-chips away" id="sb-away-pen-chips"></div>
   </div>
 
   <!-- BOTTOM TICKER -->
@@ -851,7 +834,7 @@
           <div style="height:1px;background:var(--ct-border);margin:10px 0"></div>
           <div>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
-              <div style="font-size:12px;color:var(--ct-muted2);letter-spacing:1px">Schriftgrößen Anzeige</div>
+              <div style="font-size:12px;color:var(--ct-muted2);letter-spacing:1px">Größen Anzeige</div>
               <button class="ct-seg-btn" onclick="resetSbScale()">Zurücksetzen</button>
             </div>
             <div style="font-size:11px;color:var(--ct-muted-t);letter-spacing:1px;margin-top:2px;margin-bottom:8px">Presentation Mode (Monitor/Beamer/TV), 50–200 %</div>
