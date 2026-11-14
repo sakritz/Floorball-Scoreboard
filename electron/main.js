@@ -7,6 +7,22 @@ const APP_ROOT = path.resolve(__dirname, '..');
 const express = require('express');
 const { registerSpotify } = require('./spotify');
 
+// ── Portable-Modus (Stick) ────────────────────────────────────────────────────
+// Die portable .exe von electron-builder setzt PORTABLE_EXECUTABLE_DIR auf den
+// Ordner der .exe (nicht auf das Temp-Verzeichnis, in das sie sich entpackt).
+// Daten (Presets, Archive, Backup, Config, localStorage) liegen dann im Ordner
+// "FloorballScoreboard-Daten" neben der .exe und wandern mit dem Stick.
+// Muss vor jedem app.getPath('userData') und vor app.whenReady() laufen.
+if (process.env.PORTABLE_EXECUTABLE_DIR) {
+  try {
+    const portableData = path.join(process.env.PORTABLE_EXECUTABLE_DIR, 'FloorballScoreboard-Daten');
+    fs.mkdirSync(portableData, { recursive: true });
+    app.setPath('userData', portableData);
+  } catch (e) {
+    console.error('Portable-Datenordner nicht nutzbar, nutze Standard-Profil:', e);
+  }
+}
+
 // ── Lokaler HTTP-Server für OBS ───────────────────────────────────────────────
 const PORT = 8080;
 const ICON = path.join(__dirname, '..', 'img', 'icon.png');
