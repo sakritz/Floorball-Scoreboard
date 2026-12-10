@@ -11,6 +11,14 @@ const APP_DIR = path.resolve(__dirname, '..');
 const OUT_DIR = path.join(APP_DIR, 'img', 'screenshots');
 const url = (view) => 'file:///' + APP_DIR.replace(/\\/g, '/') + '/scoreboard.html' + (view ? '?view=' + view : '');
 
+// Controller-Einstellungen vor dem ersten Laden setzen (läuft vor den App-Skripten):
+// Schriftgröße „Groß“ für Tabs + Tab-Leiste (FONT_SCALES in ui.js)
+async function applyControllerSettings(context) {
+  await context.addInitScript(() => {
+    try { localStorage.setItem('ct-font-scale', '1.15'); } catch (e) {}
+  });
+}
+
 async function shot(page, name) {
   await page.screenshot({ path: path.join(OUT_DIR, name + '.png') });
   console.log('  ✓ ' + name + '.png');
@@ -22,6 +30,7 @@ async function main() {
 
   // ── Desktop: Startscreen, Controller, Strafen, Scoreboard, Penaltyschießen ──
   const desktop = await browser.newContext({ viewport: { width: 1600, height: 900 } });
+  await applyControllerSettings(desktop);
   const ctrl = await desktop.newPage();
 
   await ctrl.goto(url());
@@ -34,11 +43,16 @@ async function main() {
   await ctrl.waitForTimeout(500);
   await shot(ctrl, 'controller');
 
-  // Strafen-Tab: eine Strafe eintragen, damit ein Strafen-Chip sichtbar ist
+  // Strafen-Tab: eine Strafe über den Popup-Dialog eintragen, damit ein
+  // Strafen-Chip sichtbar ist
   await ctrl.click('#tab-btn-strafen');
+  // Tab-Bereich höher ziehen (entspricht dem Drag-Griff; max. 50 % Fensterhöhe)
+  await ctrl.evaluate(() => { document.getElementById('ct-tab-area').style.flexBasis = '400px'; });
   await ctrl.click('#ct-home-pen-add-btn');
-  await ctrl.fill('#ct-home-pen-num', '7');
-  await ctrl.click('#ct-home-pen-form button:has-text("Eintragen")');
+  await ctrl.waitForSelector('#ct-pen-dialog.open');
+  await ctrl.fill('#ct-pen-num', '7');
+  await ctrl.click('#ct-pen-dialog button[type="submit"]');
+  await ctrl.waitForSelector('#ct-pen-dialog:not(.open)', { state: 'hidden' });
   await ctrl.waitForTimeout(400);
   // Panel scrollt beim Eintragen ggf. zum neuen Chip - für den Screenshot
   // wieder nach oben, damit die Kartenköpfe sichtbar sind.
@@ -49,8 +63,12 @@ async function main() {
   // funktioniert nur zwischen Fenstern desselben Origins/Kontexts)
   const board = await desktop.newPage();
   await board.goto(url('scoreboard'));
+  // Fußleiste (Ticker) nur für dieses Bild ausblenden – direkt über den State,
+  // damit die gespeicherte Einstellung (ct-ticker-hidden) unberührt bleibt
+  await ctrl.evaluate(() => { S.tickerVisible = false; pushAndRender(); });
   await board.waitForTimeout(800);
   await shot(board, 'scoreboard');
+  await ctrl.evaluate(() => { S.tickerVisible = true; pushAndRender(); });
 
   // Penaltyschießen: kein UI-Button im Normalbetrieb (wird nach torlosem
   // Overtime-Ende angeboten) – für den Screenshot direkt die Spielfunktionen
@@ -68,6 +86,7 @@ async function main() {
 
   // ── Mobile: eigener Context mit schmalem Viewport (Bottom-Nav-Layout) ──
   const mobile = await browser.newContext({ viewport: { width: 393, height: 852 } });
+  await applyControllerSettings(mobile);
   const mp = await mobile.newPage();
   await mp.goto(url());
   await mp.waitForSelector('.start-btn-primary');
