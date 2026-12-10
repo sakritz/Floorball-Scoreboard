@@ -4,6 +4,12 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert. Forma
 
 ## [Unreleased]
 
+## [2.2.1] - 2026-12-10
+
+### Geändert
+- Anzeige bei Auszeit und Pause: kein Vollbild-Overlay mehr – Teamnamen, Spielstand und Strafen bleiben lesbar. Bei der Auszeit bleibt auch die Spieluhr sichtbar (darüber „AUSZEIT“ mit Pfeil zur Seite des Teams, darunter der Countdown); die Pause ersetzt nur die Mitte (Uhr/Periode)
+- Farbiger Ablaufbalken am oberen Rand zeigt die Restzeit von Auszeit (orange) und Pause (lila)
+
 ## [2.2.0] - 2026-11-14
 
 ### Hinzugefügt
