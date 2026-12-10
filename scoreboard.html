@@ -216,7 +216,21 @@
     <div class="sb-pen-chips home" id="sb-home-pen-chips"></div>
     <div class="sb-clock-label" id="sb-clock-label">VERBLEIBEND</div>
     <div class="sb-pen-chips away" id="sb-away-pen-chips"></div>
+
+    <!-- AUSZEIT: Kopf ersetzt Periode, Countdown ersetzt das Uhr-Label; Spieluhr bleibt -->
+    <div class="sb-to-head"><div class="sb-to-row"><span class="sb-to-arrow home"></span><span class="sb-to-label">AUSZEIT</span><span class="sb-to-arrow away"></span></div><span class="sb-to-team" id="sb-timeout-team-label"></span></div>
+    <div class="sb-to-count" id="sb-timeout-count">0:30</div>
+
+    <!-- PAUSE: ersetzt die komplette Mittelspalte (Periode, Uhr, Label) -->
+    <div class="sb-pause-box">
+      <div class="sb-pause-label">PAUSE</div>
+      <div class="sb-pause-next" id="sb-pause-next-label"></div>
+      <div class="sb-pause-count" id="sb-pause-count">10:00</div>
+    </div>
   </div>
+
+  <!-- Ablaufbalken für Auszeit/Pause (oben, schrumpft mit der Restzeit) -->
+  <div class="sb-state-bar" id="sb-state-bar"><div class="sb-state-bar-fill" id="sb-state-bar-fill"></div></div>
 
   <!-- BOTTOM TICKER -->
   <div class="sb-ticker" id="sb-ticker"></div>
@@ -234,23 +248,6 @@
     </div>
   </div>
 
-  <!-- TIMEOUT OVERLAY -->
-  <div class="sb-overlay" id="sb-timeout-overlay">
-    <div class="sb-timeout-box">
-      <div class="sb-timeout-label">AUSZEIT</div>
-      <div class="sb-timeout-team" id="sb-timeout-team-label"></div>
-      <div class="sb-timeout-count" id="sb-timeout-count">0:30</div>
-    </div>
-  </div>
-
-  <!-- PAUSE OVERLAY -->
-  <div class="sb-overlay" id="sb-pause-overlay">
-    <div class="sb-timeout-box">
-      <div class="sb-timeout-label" style="color:#b44fff;text-shadow:0 0 60px rgba(180,79,255,.5)">PAUSE</div>
-      <div class="sb-timeout-team" id="sb-pause-next-label"></div>
-      <div class="sb-timeout-count" id="sb-pause-count">10:00</div>
-    </div>
-  </div>
 
   <!-- COUNTDOWN VIEW (shown before kickoff if kickoff time is set) -->
   <div id="sb-countdown">

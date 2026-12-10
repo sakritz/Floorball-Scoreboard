@@ -71,6 +71,28 @@ function fitTeamNames() {
   return true;
 }
 
+// Ablaufbalken für Auszeit/Pause. Ziel ist jeweils der Stand der NÄCHSTEN
+// Sekunde; mit der 1s-linear-Transition läuft der Balken so flüssig durch und
+// erreicht 0 genau, wenn der Countdown endet.
+let _stateBarKind = null;
+function renderStateBar(kind, s) {
+  const fill = document.getElementById('sb-state-bar-fill');
+  if (!fill) return;
+  if (!kind) { _stateBarKind = null; return; }
+  const remaining = kind === 'pause' ? s.pause.remaining : s.activeTimeout.remaining;
+  const duration  = kind === 'pause' ? (s.pause.duration || remaining) : 30; // Auszeit 30 s (SPRGK 202)
+  const ratio = duration > 0 ? Math.max(0, Math.min(1, (remaining - 1) / duration)) : 0;
+  if (kind !== _stateBarKind) {
+    // Neu gestartet: ohne Animation auf vollen Stand springen, dann weiterlaufen
+    fill.style.transition = 'none';
+    fill.style.transform = `scaleX(${duration > 0 ? remaining / duration : 0})`;
+    void fill.offsetWidth;
+    fill.style.transition = '';
+    _stateBarKind = kind;
+  }
+  fill.style.transform = `scaleX(${ratio})`;
+}
+
 function renderScoreboard(s) {
   if (!s) return;
 
@@ -415,25 +437,28 @@ function renderScoreboard(s) {
     }
   }
 
-  // Overlays
-  const toOv = document.getElementById('sb-timeout-overlay');
+  // Auszeit / Pause: nur Mittelspalte + Ablaufbalken (CSS über Klassen am View)
+  const sbView = document.getElementById('view-scoreboard');
   if (s.activeTimeout) {
-    toOv.classList.add('visible');
     setText('sb-timeout-team-label', s.activeTimeout.team==='home' ? s.homeName : s.awayName);
     setText('sb-timeout-count', fmt(s.activeTimeout.remaining));
-  } else {
-    toOv.classList.remove('visible');
   }
-  const pauseOv = document.getElementById('sb-pause-overlay');
   if (s.pause) {
-    pauseOv.classList.add('visible');
     setText('sb-pause-count', fmt(s.pause.remaining));
     const nextPn3 = ['2. DRITTEL','3. DRITTEL','VERLÄNGERUNG'];
     const nextPn2 = ['2. HALBZEIT','VERLÄNGERUNG'];
     setText('sb-pause-next-label', 'WEITER: ' + ((s.maxPeriods===3?nextPn3:nextPn2)[s.period-1]||''));
-  } else {
-    pauseOv.classList.remove('visible');
   }
+  // Pause hat Vorrang, falls beides gleichzeitig gesetzt sein sollte
+  const stateKind = s.pause ? 'pause' : (s.activeTimeout ? 'timeout' : null);
+  sbView.classList.toggle('sb-state-pause', stateKind === 'pause');
+  sbView.classList.toggle('sb-state-timeout', stateKind === 'timeout');
+  // Seite für den Auszeit-Pfeil; bleibt beim Ausblenden stehen, damit der Pfeil mitfadet
+  if (s.activeTimeout) {
+    sbView.classList.toggle('sb-to-home', s.activeTimeout.team === 'home');
+    sbView.classList.toggle('sb-to-away', s.activeTimeout.team === 'away');
+  }
+  renderStateBar(stateKind, s);
   // Penalty shootout overlay
   renderPenaltyShootoutSb(s);
 }

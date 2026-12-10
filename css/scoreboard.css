@@ -265,23 +265,105 @@
   80%  { transform: scale(1) rotate(0deg); opacity: 1; }
   100% { transform: scale(1.05); opacity: 0; }
 }
-#sb-timeout-overlay { background: rgba(0,0,0,.88); }
-.sb-timeout-box { display:flex; flex-direction:column; align-items:center; gap:clamp(16px,2.5vh,36px); }
-.sb-timeout-label {
-  font-size: clamp(64px, 11vw, 150px); font-weight:900; letter-spacing:14px;
-  color:var(--orange,#ff9500); text-shadow:0 0 80px rgba(255,149,0,.6);
-  animation:pulse 5s ease-in-out infinite;
-}
 @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.7} }
-.sb-timeout-team {
-  font-size: clamp(22px, 3.5vw, 52px); font-weight:700; letter-spacing:8px;
-  color:rgba(255,255,255,.5); text-transform:uppercase;
+
+/* ── AUSZEIT / PAUSE ──
+   Keine Vollbild-Overlays: nur die Mittelspalte von .sb-main wechselt, Namen,
+   Scores und Strafen bleiben lesbar. render.js setzt .sb-state-timeout bzw.
+   .sb-state-pause auf #view-scoreboard. Die Elemente haben width:0, damit sie
+   die Breite der Mittelspalte (= Uhrbreite) nie verändern; der Inhalt läuft
+   per Flex-Zentrierung gleichmäßig nach beiden Seiten über. */
+.sb-to-head, .sb-to-count, .sb-pause-box {
+  width: 0; justify-self: center;
+  display: flex; flex-direction: column; align-items: center;
+  white-space: nowrap;
+  opacity: 0; visibility: hidden;
+  transition: opacity .3s, visibility .3s;
 }
-.sb-timeout-count {
-  font-size: clamp(80px, 14vw, 200px); font-weight:900; letter-spacing:6px;
-  color:#fff; font-family:'Bebas Neue','Barlow Condensed',sans-serif;
+.sb-period-header, .sb-clock, .sb-clock-label { transition: opacity .3s, color .3s; }
+
+/* Auszeit: Spieluhr bleibt, Kopf + Countdown ersetzen Periode + Label */
+.sb-to-head { grid-area: 1 / 2; align-self: end; gap: 4px; }
+.sb-to-row {
+  display: flex; align-items: center; gap: .35em;
+  font-size: clamp(24px, min(4.5vw, 8vh), 80px);
+}
+.sb-to-label {
+  font-weight: 900; letter-spacing: 10px;
+  margin-right: -10px; /* letter-spacing hinter dem letzten Buchstaben ausgleichen */
+  color: var(--orange,#ff9500); text-shadow: 0 0 60px rgba(255,149,0,.5);
+  animation: pulse 5s ease-in-out infinite;
+}
+/* Dreieck zeigt zur Seite des Teams, das die Auszeit genommen hat; pulsiert
+   synchron mit „AUSZEIT“. Beide belegen immer Platz, damit der Schriftzug mittig bleibt. */
+.sb-to-arrow {
+  width: 0; height: 0; flex-shrink: 0;
+  border-top: .18em solid transparent; border-bottom: .18em solid transparent;
+  filter: drop-shadow(0 0 12px rgba(255,149,0,.5));
+  animation: pulse 5s ease-in-out infinite;
+  visibility: hidden;
+}
+.sb-to-arrow.home { border-right: .28em solid var(--orange,#ff9500); }
+.sb-to-arrow.away { border-left:  .28em solid var(--orange,#ff9500); }
+#view-scoreboard.sb-to-home .sb-to-arrow.home,
+#view-scoreboard.sb-to-away .sb-to-arrow.away { visibility: inherit; }
+.sb-to-team {
+  font-size: clamp(12px, 1.6vw, 28px); font-weight: 700; letter-spacing: 6px;
+  color: rgba(255,255,255,.6); text-transform: uppercase;
+}
+.sb-to-count {
+  grid-area: 3 / 2; align-self: start;
+  font-size: clamp(36px, min(7vw, 13vh), 180px); font-weight: 900; letter-spacing: 4px; line-height: 1;
+  color: #fff; font-family: 'Bebas Neue','Barlow Condensed',sans-serif;
   font-variant-numeric: tabular-nums;
 }
-#sb-pause-overlay { background: rgba(0,0,0,.92); }
+#view-scoreboard.sb-state-timeout .sb-period-header,
+#view-scoreboard.sb-state-timeout .sb-clock-label { opacity: 0; }
+#view-scoreboard.sb-state-timeout .sb-to-head,
+#view-scoreboard.sb-state-timeout .sb-to-count { opacity: 1; visibility: visible; }
+
+/* Pause: ersetzt die gesamte Mittelspalte */
+.sb-pause-box {
+  grid-area: 1 / 2 / 4 / 3; align-self: center;
+  gap: clamp(6px, 1.5vh, 24px);
+}
+.sb-pause-label {
+  font-size: clamp(40px, min(8vw, 12vh), 140px); font-weight: 900; letter-spacing: 14px; line-height: 1;
+  color: #b44fff; text-shadow: 0 0 60px rgba(180,79,255,.5);
+  animation: pulse 5s ease-in-out infinite;
+}
+.sb-pause-next {
+  font-size: clamp(14px, 2.2vw, 40px); font-weight: 700; letter-spacing: 6px;
+  color: rgba(255,255,255,.55); text-transform: uppercase;
+}
+.sb-pause-count {
+  font-size: calc(clamp(48px, min(15vw, 28vh), 560px) * var(--sb-fs-clock, 1));
+  font-weight: 900; letter-spacing: 4px; line-height: 1;
+  color: #fff; font-family: 'Bebas Neue','Barlow Condensed',sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+#view-scoreboard.sb-state-pause .sb-period-header,
+#view-scoreboard.sb-state-pause .sb-clock,
+#view-scoreboard.sb-state-pause .sb-clock-label { opacity: 0; }
+#view-scoreboard.sb-state-pause .sb-pause-box { opacity: 1; visibility: visible; }
+
+/* Ablaufbalken oben: volle Breite = volle Restzeit, schrumpft nach links */
+.sb-state-bar {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 20;
+  height: clamp(6px, 1vh, 14px);
+  background: rgba(255,255,255,.06);
+  opacity: 0; transition: opacity .3s;
+  pointer-events: none;
+}
+.sb-state-bar-fill {
+  height: 100%; width: 100%;
+  transform-origin: left center;
+  transition: transform 1s linear;
+}
+#view-scoreboard.sb-state-timeout .sb-state-bar,
+#view-scoreboard.sb-state-pause .sb-state-bar { opacity: 1; }
+#view-scoreboard.sb-state-timeout .sb-state-bar-fill { background: var(--orange,#ff9500); box-shadow: 0 0 24px rgba(255,149,0,.6); }
+#view-scoreboard.sb-state-pause .sb-state-bar-fill { background: #b44fff; box-shadow: 0 0 24px rgba(180,79,255,.6); }
+
 @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
 
